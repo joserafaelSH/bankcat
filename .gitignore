@@ -16,7 +16,12 @@ wheels/
 .coverage
 htmlcov/
 
-# Secrets and data
+# Secrets and data: real bank statements must never be committed (the repo is public)
 .env
 *.csv
 !tests/fixtures/*.csv
+*.xlsx
+*.xls
+*.ofx
+*.qfx
+*.pdf
