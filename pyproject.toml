@@ -1,0 +1,95 @@
+[project]
+name = "bankcat"
+version = "0.1.0"
+description = "Categorize a month of bank CSV transactions with a local LLM (LM Studio) via direct API calls."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "rich>=15.0.0",
+    "tenacity>=9.2.1",
+    "typer>=0.29.5",
+]
+
+[project.scripts]
+bankcat = "bankcat.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "bandit>=1.9.4",
+    "mypy>=2.5.0",
+    "pip-audit>=2.10.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.8",
+]
+
+# ---------------------------------------------------------------- Ruff (lint + format)
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear: likely bugs
+    "UP",       # pyupgrade: modern syntax
+    "S",        # bandit rules: security
+    "SIM",      # simplifications
+    "C4",       # comprehensions
+    "RUF",      # ruff-specific
+    "PTH",      # use pathlib
+    "N",        # naming
+    "PL",       # pylint
+    "TRY",      # exception handling
+    "ANN",      # type annotations
+]
+ignore = ["TRY003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "ANN", "PLR2004"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+# ---------------------------------------------------------------- Mypy (types)
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+pretty = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+files = ["src", "tests"]
+
+# ---------------------------------------------------------------- Pytest + coverage
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -m 'not llm' --cov=bankcat --cov-report=term-missing"
+markers = [
+    "llm: hits the real LLM server and spends tokens. Skipped by default; run with: pytest -m llm",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["bankcat"]
+omit = ["*/__main__.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+# ---------------------------------------------------------------- Bandit (security)
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
